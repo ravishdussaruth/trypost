@@ -214,6 +214,9 @@ COPY --from=composer-deps-prod /var/www/html/vendor /var/www/html/vendor
 RUN composer dump-autoload --optimize --classmap-authoritative --no-scripts \
     && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
+# Bake the public/storage link so unprivileged read-only runtimes never need to create it.
+RUN ln -sfn /var/www/html/storage/app/public /var/www/html/public/storage
+
 ENV TRYPOST_TARGET=production
 
 EXPOSE 80 8080

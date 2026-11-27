@@ -82,6 +82,7 @@ echo "[entrypoint] syncing the What's New entries"
 php artisan changelog:sync
 
 # 8) storage:link if missing.
+mkdir -p storage/app/public 2>/dev/null || true
 if [ ! -L public/storage ]; then
     echo "[entrypoint] linking storage"
     php artisan storage:link --force || true
@@ -129,7 +130,11 @@ fi
 # so storage and bootstrap/cache must be writable by that user — Laravel
 # needs to write session files, view cache, log files, etc.
 if [ "${TARGET}" = "production" ]; then
-    chown -R www-data:www-data storage bootstrap/cache
+    # Only root can chown. Platforms that run the container unprivileged with a
+    # read-only rootfs mount writable emptyDirs for storage/ and bootstrap/cache.
+    if [ "$(id -u)" = "0" ]; then
+        chown -R www-data:www-data storage bootstrap/cache
+    fi
 else
     # Dev: ensure UID-mapped user owns runtime dirs.
     APP_UID="${UID:-1000}"
