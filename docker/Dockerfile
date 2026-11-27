@@ -217,6 +217,19 @@ RUN composer dump-autoload --optimize --classmap-authoritative --no-scripts \
 # Bake the public/storage link so unprivileged read-only runtimes never need to create it.
 RUN ln -sfn /var/www/html/storage/app/public /var/www/html/public/storage
 
+# nginx as an unprivileged user on a read-only rootfs: log to stderr, keep the
+# pid file and request temp files under /tmp (a writable mount at runtime).
+RUN sed -i -e 's|^error_log .*|error_log /dev/stderr warn;|' -e 's|^pid .*|pid /tmp/nginx.pid;|' -e 's|access_log .*;|access_log /dev/stdout;|' /etc/nginx/nginx.conf \
+    && grep -q '^pid /tmp/nginx.pid;' /etc/nginx/nginx.conf \
+    && printf '%s\n' \
+        'client_body_temp_path /tmp/nginx_body;' \
+        'proxy_temp_path /tmp/nginx_proxy;' \
+        'fastcgi_temp_path /tmp/nginx_fastcgi;' \
+        'uwsgi_temp_path /tmp/nginx_uwsgi;' \
+        'scgi_temp_path /tmp/nginx_scgi;' \
+        | cat - /etc/nginx/http.d/default.conf > /tmp/default.conf \
+    && mv /tmp/default.conf /etc/nginx/http.d/default.conf
+
 ENV TRYPOST_TARGET=production
 
 EXPOSE 80 8080
