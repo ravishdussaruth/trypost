@@ -7,6 +7,14 @@ cd /var/www/html
 
 TARGET="${TRYPOST_TARGET:-dev}"
 
+# Production (FrankenPHP) has no supervisord; the dev image does.
+run_server() {
+    if [ -x /usr/bin/supervisord ]; then
+        exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
+    fi
+    exec frankenphp run --config /etc/caddy/Caddyfile
+}
+
 # One-off commands from `docker compose run app ...` must bypass the long-lived
 # application bootstrap and execute exactly as requested.
 if [ "$#" -gt 0 ]; then
@@ -35,7 +43,7 @@ fi
 # 2) Skip-bootstrap escape hatch for advanced users.
 if [ "${TRYPOST_SKIP_BOOTSTRAP:-0}" = "1" ]; then
     echo "[entrypoint] TRYPOST_SKIP_BOOTSTRAP=1 — exec'ing supervisord without setup"
-    exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
+    run_server
 fi
 
 # 3) Re-install composer deps if vendor was wiped (down -v in dev).
@@ -142,5 +150,5 @@ else
     chown -R "${APP_UID}:${APP_GID}" storage bootstrap/cache 2>/dev/null || true
 fi
 
-echo "[entrypoint] ready — handing off to supervisord"
-exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
+echo "[entrypoint] ready — handing off"
+run_server

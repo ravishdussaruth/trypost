@@ -7,7 +7,7 @@
 #   docker build --target production -t trypost:prod -f docker/Dockerfile .
 # ----------------------------------------------------------------------------
 
-ARG PHP_VERSION=8.5.12
+ARG PHP_VERSION=8.5
 ARG NODE_VERSION=22
 
 # ----------------------------------------------------------------------------
@@ -182,47 +182,42 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=5 \
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
 # ----------------------------------------------------------------------------
-# Stage 7: production — self-contained image for self-hosters
+# Stage 7: production — FrankenPHP (Caddy + PHP in one process, no nginx/php-fpm/
+# supervisord). Horizon, the scheduler and Reverb run as separate processes
+# (docker compose services / platform worker + cron), not inside this container.
 # ----------------------------------------------------------------------------
-FROM system-base AS production
+FROM dunglas/frankenphp:php${PHP_VERSION}-alpine AS production
 
-# php-fpm runs as www-data (Alpine default pool config) — that's the user
-# storage and bootstrap/cache must be owned by, so Laravel can write logs,
-# session files, view cache, etc.
+RUN apk upgrade --no-cache \
+    && apk add --no-cache curl postgresql-client tzdata \
+    && install-php-extensions pdo_pgsql pgsql pdo_mysql gd zip bcmath exif pcntl intl sockets redis imagick opcache \
+    && rm -rf /tmp/* /var/cache/apk/*
 
-COPY docker/nginx.conf /etc/nginx/http.d/default.conf
+WORKDIR /var/www/html
+
+COPY docker/Caddyfile /etc/caddy/Caddyfile
 COPY docker/php.prod.ini /usr/local/etc/php/conf.d/99-trypost.ini
-COPY docker/supervisord.prod.conf /etc/supervisor/conf.d/supervisord.conf
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
-# Application source + generated wayfinder TS + built assets — all from
-# asset-build (the merged stage that ran php artisan wayfinder:generate,
-# npm run build, and npm run build:ssr).
-# (node_modules is dropped at the end of asset-build: the production image has no
-# Node runtime, and ~80k files exhaust inode-limited build caches.)
 COPY --from=asset-build /var/www/html /var/www/html
 
-# Replace the dev-equipped vendor/ with production-only deps. composer-deps-prod
-# is built independently and is much smaller (no phpunit, no debugbar, no pail,
-# no pint). Also wipe bootstrap/cache/*.php — package:discover ran with dev
-# deps and recorded providers (Pail, Telescope etc) that no longer exist;
-# Laravel rediscovers cleanly at first boot.
+# Production-only vendor (see asset-build); drop caches recorded with dev deps.
 RUN rm -rf /var/www/html/vendor /var/www/html/bootstrap/cache/*.php
 COPY --from=composer-deps-prod /var/www/html/vendor /var/www/html/vendor
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 RUN composer dump-autoload --optimize --classmap-authoritative --no-scripts \
-    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+    && chmod -R a+rwX /var/www/html/storage /var/www/html/bootstrap/cache \
+    && ln -sfn /var/www/html/storage/app/public /var/www/html/public/storage
 
-# Bake the public/storage link so unprivileged read-only runtimes never need to create it.
-RUN ln -sfn /var/www/html/storage/app/public /var/www/html/public/storage
+# Caddy/FrankenPHP state must live somewhere writable for an unprivileged,
+# read-only-rootfs runtime (the platform mounts /tmp).
+ENV TRYPOST_TARGET=production \
+    XDG_CONFIG_HOME=/tmp/caddy-config \
+    XDG_DATA_HOME=/tmp/caddy-data
 
-# nginx as an unprivileged user on a read-only rootfs (see nginx.main.conf).
-COPY docker/nginx.main.conf /etc/nginx/nginx.conf
-
-ENV TRYPOST_TARGET=production
-
-EXPOSE 80 8080
+EXPOSE 80
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD curl -fsS http://127.0.0.1/up || exit 1
