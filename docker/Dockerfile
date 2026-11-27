@@ -15,7 +15,9 @@ ARG NODE_VERSION=22
 # ----------------------------------------------------------------------------
 FROM php:${PHP_VERSION}-fpm-alpine AS system-base
 
-RUN apk add --no-cache \
+# Pull Alpine security fixes published after the php base image was built.
+RUN apk upgrade --no-cache \
+    && apk add --no-cache \
         nginx \
         supervisor \
         bash \
