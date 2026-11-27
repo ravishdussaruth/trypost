@@ -146,7 +146,8 @@ RUN composer dump-autoload --no-scripts --optimize \
     && php artisan wayfinder:generate --with-form \
     && npm ci --no-audit --no-fund \
     && npm run build \
-    && npm run build:ssr
+    && npm run build:ssr \
+    && rm -rf node_modules
 
 # ----------------------------------------------------------------------------
 # Stage 6: dev — local development image (bind-mount the source at runtime)
@@ -198,6 +199,8 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 # Application source + generated wayfinder TS + built assets — all from
 # asset-build (the merged stage that ran php artisan wayfinder:generate,
 # npm run build, and npm run build:ssr).
+# (node_modules is dropped at the end of asset-build: the production image has no
+# Node runtime, and ~80k files exhaust inode-limited build caches.)
 COPY --from=asset-build /var/www/html /var/www/html
 
 # Replace the dev-equipped vendor/ with production-only deps. composer-deps-prod
