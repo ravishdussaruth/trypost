@@ -15,6 +15,24 @@ run_server() {
     exec frankenphp run --config /etc/caddy/Caddyfile
 }
 
+# Runtime directories. On an unprivileged, read-only-rootfs platform storage/ is
+# often an empty mount that hides the image's framework folders, and worker
+# containers may get no writable storage/ or bootstrap/cache at all: create the
+# folders when they are writable, otherwise keep Laravel's writable state in /tmp.
+if [ -w bootstrap/cache ] && [ -w storage ]; then
+    mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views \
+        storage/logs storage/app/public bootstrap/cache
+else
+    export LARAVEL_STORAGE_PATH=/tmp/storage \
+        APP_PACKAGES_CACHE=/tmp/bootstrap/packages.php \
+        APP_SERVICES_CACHE=/tmp/bootstrap/services.php \
+        APP_CONFIG_CACHE=/tmp/bootstrap/config.php \
+        APP_ROUTES_CACHE=/tmp/bootstrap/routes-v7.php \
+        APP_EVENTS_CACHE=/tmp/bootstrap/events.php
+    mkdir -p /tmp/storage/framework/cache/data /tmp/storage/framework/sessions /tmp/storage/framework/views \
+        /tmp/storage/logs /tmp/storage/app/public /tmp/bootstrap
+fi
+
 # One-off commands from `docker compose run app ...` must bypass the long-lived
 # application bootstrap and execute exactly as requested.
 if [ "$#" -gt 0 ]; then
