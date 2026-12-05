@@ -19,7 +19,13 @@ run_server() {
 # often an empty mount that hides the image's framework folders, and worker
 # containers may get no writable storage/ or bootstrap/cache at all: create the
 # folders when they are writable, otherwise keep Laravel's writable state in /tmp.
-if [ -w bootstrap/cache ] && [ -w storage ]; then
+# A real write probe: `test -w` does not see a read-only root filesystem.
+can_write() {
+    probe="$1/.write-probe.$$"
+    : > "$probe" 2>/dev/null && rm -f "$probe"
+}
+
+if can_write bootstrap/cache && can_write storage; then
     mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views \
         storage/logs storage/app/public bootstrap/cache
 else
