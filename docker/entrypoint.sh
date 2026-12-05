@@ -22,7 +22,12 @@ run_server() {
 # A real write probe: `test -w` does not see a read-only root filesystem.
 can_write() {
     probe="$1/.write-probe.$$"
-    : > "$probe" 2>/dev/null && rm -f "$probe"
+    # The subshell keeps a failed redirect from ending the script.
+    if (: > "$probe") 2>/dev/null; then
+        rm -f "$probe"
+        return 0
+    fi
+    return 1
 }
 
 if can_write bootstrap/cache && can_write storage; then
