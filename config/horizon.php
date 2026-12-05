@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Enums\SocialAccount\Platform;
 use Illuminate\Support\Str;
 
-return [
+$config = [
 
     /*
     |--------------------------------------------------------------------------
@@ -32,18 +32,6 @@ return [
     */
 
     'domain' => env('HORIZON_DOMAIN'),
-
-    /*
-    |--------------------------------------------------------------------------
-    | Horizon Allowed Emails
-    |--------------------------------------------------------------------------
-    |
-    | This is a comma-separated list of email addresses that are allowed to
-    | access Horizon in non-local environments. Leave empty to deny all.
-    |
-    */
-
-    'allowed_emails' => env('HORIZON_ALLOWED_EMAILS', ''),
 
     /*
     |--------------------------------------------------------------------------
@@ -393,3 +381,41 @@ return [
         ],
     ],
 ];
+
+/*
+|--------------------------------------------------------------------------
+| Lite mode (HORIZON_LITE=true)
+|--------------------------------------------------------------------------
+|
+| The default layout runs seven supervisors, each with at least one worker:
+| about eight PHP processes, which does not fit a 256 MB container. Lite mode
+| replaces it with one supervisor and one worker that serve every queue in the
+| order the supervisors above list them. Jobs run one at a time, so a slow
+| publish delays the rest of the queue; use it only for small installs.
+|
+*/
+
+if (filter_var(env('HORIZON_LITE', false), FILTER_VALIDATE_BOOL)) {
+    $queues = array_values(array_unique(array_merge(
+        ...array_values(array_map(static fn (array $supervisor): array => (array) $supervisor['queue'], $config['defaults'])),
+    )));
+
+    $config['defaults'] = [
+        'lite' => [
+            'connection' => 'redis',
+            'queue' => $queues,
+            'balance' => false,
+            'minProcesses' => 1,
+            'maxProcesses' => 1,
+            'maxTime' => 3600,
+            'maxJobs' => 500,
+            'memory' => 96,
+            'tries' => 1,
+            'timeout' => 930,
+            'nice' => 0,
+        ],
+    ];
+    $config['environments'] = ['production' => ['lite' => []], 'local' => ['lite' => []]];
+}
+
+return $config;

@@ -100,6 +100,29 @@ fi
 # the environment (required for durable / multi-node deploys — storage/oauth-*
 # is not on a persisted volume in compose.prod.yaml). Fall back to generating
 # files under storage/ only for local/dev when those env vars are unset.
+if [ -z "${PASSPORT_PRIVATE_KEY:-}" ] && [ -n "${TRYPOST_PASSPORT_KEY_DIR:-}" ]; then
+    # Single-node installs without a secret store: keep one keypair on a
+    # persistent volume (TRYPOST_PASSPORT_KEY_DIR), created on first boot.
+    mkdir -p "${TRYPOST_PASSPORT_KEY_DIR}"
+    if [ ! -s "${TRYPOST_PASSPORT_KEY_DIR}/oauth-private.key" ] || [ ! -s "${TRYPOST_PASSPORT_KEY_DIR}/oauth-public.key" ]; then
+        echo "[entrypoint] generating Passport keys into ${TRYPOST_PASSPORT_KEY_DIR}"
+        php -r '
+            $key = openssl_pkey_new(["private_key_bits" => 4096, "private_key_type" => OPENSSL_KEYTYPE_RSA]);
+            openssl_pkey_export($key, $private);
+            $public = openssl_pkey_get_details($key)["key"];
+            $dir = $argv[1];
+            file_put_contents("$dir/oauth-private.key.tmp", $private);
+            file_put_contents("$dir/oauth-public.key.tmp", $public);
+            chmod("$dir/oauth-private.key.tmp", 0600);
+            rename("$dir/oauth-public.key.tmp", "$dir/oauth-public.key");
+            rename("$dir/oauth-private.key.tmp", "$dir/oauth-private.key");
+        ' "${TRYPOST_PASSPORT_KEY_DIR}"
+    fi
+    PASSPORT_PRIVATE_KEY="$(cat "${TRYPOST_PASSPORT_KEY_DIR}/oauth-private.key")"
+    PASSPORT_PUBLIC_KEY="$(cat "${TRYPOST_PASSPORT_KEY_DIR}/oauth-public.key")"
+    export PASSPORT_PRIVATE_KEY PASSPORT_PUBLIC_KEY
+fi
+
 if [ -n "${PASSPORT_PRIVATE_KEY:-}" ] && [ -n "${PASSPORT_PUBLIC_KEY:-}" ]; then
     echo "[entrypoint] using Passport keys from environment"
 elif [ "${TRYPOST_TARGET:-}" = "production" ] || [ "${APP_ENV:-}" = "production" ]; then

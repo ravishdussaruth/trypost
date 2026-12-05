@@ -57,6 +57,7 @@ return [
         'posts' => 'Postingan',
         'total_followers' => 'Total pengikut',
         'total_posts' => 'Total postingan',
+        'show_more_channels' => '{1} Tampilkan :count channel lagi|[0,*] Tampilkan :count channel lagi',
         'reactions' => 'Reaksi',
         'comments' => 'Komentar',
         'engagement_rate' => 'Tingkat interaksi',
@@ -106,11 +107,20 @@ return [
     'ranges' => [
         '7d' => '7 hari',
         '30d' => '30 hari',
+        '60d' => '60 hari',
+        '90d' => '90 hari',
         'mtd' => 'Sejak awal bulan',
         'custom' => 'Kustom',
         'versus' => 'vs :range',
         'versus_hint' => 'Perubahan dihitung dengan membandingkan periode ini dan :range.',
         'label' => 'Rentang tanggal',
+    ],
+
+    'pagination' => [
+        'label' => 'Paginasi',
+        'previous' => 'Halaman sebelumnya',
+        'next' => 'Halaman berikutnya',
+        'page' => 'Halaman :page',
     ],
 
     'channel' => [
@@ -125,12 +135,6 @@ return [
         'posts_count' => 'Postingan · :count',
         'no_posts' => 'Tidak ada postingan yang diterbitkan di periode ini.',
         'columns' => 'Kolom',
-        'pagination' => [
-            'label' => 'Paginasi',
-            'previous' => 'Halaman sebelumnya',
-            'next' => 'Halaman berikutnya',
-            'page' => 'Halaman :page',
-        ],
         'row' => [
             'actions' => 'Aksi lainnya',
             'details' => 'Lihat detail',

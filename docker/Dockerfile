@@ -90,7 +90,7 @@ RUN composer install \
         --no-interaction
 
 # ----------------------------------------------------------------------------
-# Stage 4: asset-build — wayfinder TS gen + Vite + Inertia SSR build
+# Stage 4: asset-build — wayfinder TS gen + Vite build
 #
 # PHP and Node together in one stage because @laravel/vite-plugin-wayfinder
 # invokes `php artisan wayfinder:generate` during vite build — splitting
@@ -146,7 +146,6 @@ RUN composer dump-autoload --no-scripts --optimize \
     && php artisan wayfinder:generate --with-form \
     && npm ci --no-audit --no-fund \
     && npm run build \
-    && npm run build:ssr \
     && rm -rf node_modules
 
 # ----------------------------------------------------------------------------

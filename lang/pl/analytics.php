@@ -57,6 +57,7 @@ return [
         'posts' => 'Posty',
         'total_followers' => 'Łączna liczba obserwujących',
         'total_posts' => 'Łączna liczba postów',
+        'show_more_channels' => 'Pokaż jeszcze :count kanał|Pokaż jeszcze :count kanały|Pokaż jeszcze :count kanałów',
         'reactions' => 'Reakcje',
         'comments' => 'Komentarze',
         'engagement_rate' => 'Wskaźnik zaangażowania',
@@ -106,11 +107,20 @@ return [
     'ranges' => [
         '7d' => '7 dni',
         '30d' => '30 dni',
+        '60d' => '60 dni',
+        '90d' => '90 dni',
         'mtd' => 'Bieżący miesiąc',
         'custom' => 'Niestandardowy',
         'versus' => 'vs :range',
         'versus_hint' => 'Zmiany porównują ten okres z okresem :range.',
         'label' => 'Zakres dat',
+    ],
+
+    'pagination' => [
+        'label' => 'Paginacja',
+        'previous' => 'Poprzednia strona',
+        'next' => 'Następna strona',
+        'page' => 'Strona :page',
     ],
 
     'channel' => [
@@ -125,12 +135,6 @@ return [
         'posts_count' => 'Posty · :count',
         'no_posts' => 'Brak postów opublikowanych w tym okresie.',
         'columns' => 'Kolumny',
-        'pagination' => [
-            'label' => 'Paginacja',
-            'previous' => 'Poprzednia strona',
-            'next' => 'Następna strona',
-            'page' => 'Strona :page',
-        ],
         'row' => [
             'actions' => 'Więcej akcji',
             'details' => 'Zobacz szczegóły',

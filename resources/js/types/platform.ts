@@ -1,5 +1,5 @@
+import type { PollLimits } from '@/types/app/poll';
 import type { GatedFeatureValue, MissingPermissions } from '@/types/channel-permission';
-import type { PollLimits } from '@/types/poll';
 
 export const Platform = {
     LinkedIn: 'linkedin',

@@ -57,6 +57,7 @@ return [
         'posts' => 'Berichten',
         'total_followers' => 'Totaal aantal volgers',
         'total_posts' => 'Totaal aantal berichten',
+        'show_more_channels' => '{1} Toon nog :count kanaal|[0,*] Toon nog :count kanalen',
         'reactions' => 'Reacties',
         'comments' => 'Opmerkingen',
         'engagement_rate' => 'Betrokkenheidspercentage',
@@ -106,11 +107,20 @@ return [
     'ranges' => [
         '7d' => '7 dagen',
         '30d' => '30 dagen',
+        '60d' => '60 dagen',
+        '90d' => '90 dagen',
         'mtd' => 'Huidige maand',
         'custom' => 'Aangepast',
         'versus' => 'vs. :range',
         'versus_hint' => 'De veranderingen vergelijken deze periode met :range.',
         'label' => 'Datumbereik',
+    ],
+
+    'pagination' => [
+        'label' => 'Paginering',
+        'previous' => 'Vorige pagina',
+        'next' => 'Volgende pagina',
+        'page' => 'Pagina :page',
     ],
 
     'channel' => [
@@ -125,12 +135,6 @@ return [
         'posts_count' => 'Berichten · :count',
         'no_posts' => 'Geen berichten gepubliceerd in deze periode.',
         'columns' => 'Kolommen',
-        'pagination' => [
-            'label' => 'Paginering',
-            'previous' => 'Vorige pagina',
-            'next' => 'Volgende pagina',
-            'page' => 'Pagina :page',
-        ],
         'row' => [
             'actions' => 'Meer acties',
             'details' => 'Details bekijken',

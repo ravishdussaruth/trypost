@@ -57,6 +57,7 @@ return [
         'posts' => 'Publicaciones',
         'total_followers' => 'Total de seguidores',
         'total_posts' => 'Total de publicaciones',
+        'show_more_channels' => '{1} Mostrar :count canal más|[0,*] Mostrar :count canales más',
         'reactions' => 'Reacciones',
         'comments' => 'Comentarios',
         'engagement_rate' => 'Tasa de interacción',
@@ -106,11 +107,20 @@ return [
     'ranges' => [
         '7d' => '7 días',
         '30d' => '30 días',
+        '60d' => '60 días',
+        '90d' => '90 días',
         'mtd' => 'Mes actual',
         'custom' => 'Personalizado',
         'versus' => 'vs. :range',
         'versus_hint' => 'Las variaciones comparan este período con :range.',
         'label' => 'Rango de fechas',
+    ],
+
+    'pagination' => [
+        'label' => 'Paginación',
+        'previous' => 'Página anterior',
+        'next' => 'Página siguiente',
+        'page' => 'Página :page',
     ],
 
     'channel' => [
@@ -125,12 +135,6 @@ return [
         'posts_count' => 'Publicaciones · :count',
         'no_posts' => 'No hay publicaciones en este período.',
         'columns' => 'Columnas',
-        'pagination' => [
-            'label' => 'Paginación',
-            'previous' => 'Página anterior',
-            'next' => 'Página siguiente',
-            'page' => 'Página :page',
-        ],
         'row' => [
             'actions' => 'Más acciones',
             'details' => 'Ver detalles',

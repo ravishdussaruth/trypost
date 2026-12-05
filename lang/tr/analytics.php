@@ -57,6 +57,7 @@ return [
         'posts' => 'Gönderiler',
         'total_followers' => 'Toplam takipçi',
         'total_posts' => 'Toplam gönderi',
+        'show_more_channels' => '{1} :count kanal daha göster|[0,*] :count kanal daha göster',
         'reactions' => 'Tepkiler',
         'comments' => 'Yorumlar',
         'engagement_rate' => 'Etkileşim oranı',
@@ -106,11 +107,20 @@ return [
     'ranges' => [
         '7d' => '7 gün',
         '30d' => '30 gün',
+        '60d' => '60 gün',
+        '90d' => '90 gün',
         'mtd' => 'Bu ay',
         'custom' => 'Özel',
         'versus' => 'vs :range',
         'versus_hint' => 'Değişimler bu dönemi :range dönemiyle karşılaştırır.',
         'label' => 'Tarih aralığı',
+    ],
+
+    'pagination' => [
+        'label' => 'Sayfalama',
+        'previous' => 'Önceki sayfa',
+        'next' => 'Sonraki sayfa',
+        'page' => 'Sayfa :page',
     ],
 
     'channel' => [
@@ -125,12 +135,6 @@ return [
         'posts_count' => 'Gönderiler · :count',
         'no_posts' => 'Bu dönemde yayınlanmış gönderi yok.',
         'columns' => 'Sütunlar',
-        'pagination' => [
-            'label' => 'Sayfalama',
-            'previous' => 'Önceki sayfa',
-            'next' => 'Sonraki sayfa',
-            'page' => 'Sayfa :page',
-        ],
         'row' => [
             'actions' => 'Diğer işlemler',
             'details' => 'Ayrıntıları gör',

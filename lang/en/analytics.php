@@ -57,6 +57,7 @@ return [
         'posts' => 'Posts',
         'total_followers' => 'Total Followers',
         'total_posts' => 'Total Posts',
+        'show_more_channels' => '{1} Show :count more channel|[0,*] Show :count more channels',
         'reactions' => 'Reactions',
         'comments' => 'Comments',
         'engagement_rate' => 'Eng. Rate',
@@ -106,11 +107,20 @@ return [
     'ranges' => [
         '7d' => '7 days',
         '30d' => '30 days',
+        '60d' => '60 days',
+        '90d' => '90 days',
         'mtd' => 'Month to date',
         'custom' => 'Custom',
         'versus' => 'vs :range',
         'versus_hint' => 'Changes compare this period with :range.',
         'label' => 'Date range',
+    ],
+
+    'pagination' => [
+        'label' => 'Pagination',
+        'previous' => 'Previous page',
+        'next' => 'Next page',
+        'page' => 'Page :page',
     ],
 
     'channel' => [
@@ -125,12 +135,6 @@ return [
         'posts_count' => 'Posts · :count',
         'no_posts' => 'No posts published in this period.',
         'columns' => 'Columns',
-        'pagination' => [
-            'label' => 'Pagination',
-            'previous' => 'Previous page',
-            'next' => 'Next page',
-            'page' => 'Page :page',
-        ],
         'row' => [
             'actions' => 'More actions',
             'details' => 'View details',

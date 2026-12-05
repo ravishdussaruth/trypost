@@ -46,6 +46,9 @@ class SocialAccount extends Model
     /** @use HasFactory<SocialAccountFactory> */
     use HasFactory, HasUuids;
 
+    /** A channel in one of these needs reconnecting. */
+    public const array DISCONNECTED_STATUSES = [Status::Disconnected, Status::TokenExpired];
+
     public const int X_LONG_POST_LENGTH = 25000;
 
     /**
@@ -593,12 +596,27 @@ class SocialAccount extends Model
 
     public function isDisconnected(): bool
     {
-        return $this->status === Status::Disconnected || $this->status === Status::TokenExpired;
+        return collect(self::DISCONNECTED_STATUSES)->contains($this->status);
     }
 
     public function scopeConnected(Builder $query): Builder
     {
         return $query->where('status', Status::Connected);
+    }
+
+    public function scopeDisconnected(Builder $query): Builder
+    {
+        return $query->whereIn('social_accounts.status', self::DISCONNECTED_STATUSES);
+    }
+
+    public function scopeCountChannelsBy(Builder $query, string ...$columns): Builder
+    {
+        return $query->select($columns)->selectRaw('count(*) as total')->groupBy($columns);
+    }
+
+    public function scopeWithFirstConnectedAt(Builder $query): Builder
+    {
+        return $query->selectRaw('min(social_accounts.created_at) as first_connected_at');
     }
 
     public function scopeIncludedInAnalytics(Builder $query): Builder
